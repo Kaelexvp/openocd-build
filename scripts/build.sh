@@ -43,6 +43,10 @@ test ! -e "$stage"
   unset PKG_CONFIG_PATH
   # OpenOCD queries pkg-config without --static. Pull in libusb's private system libraries.
   export LIBUSB1_LIBS="$(pkg-config --static --libs libusb-1.0)"
+  if [[ $target = macos-* ]]; then
+    # Libtool drops comma-packed framework flags from the convenience library.
+    export LIBUSB1_LIBS="${LIBUSB1_LIBS//-Wl,-framework,/-framework }"
+  fi
   export LIBUSB1_CFLAGS="$(pkg-config --cflags libusb-1.0)"
   drivers=()
   while read -r flag; do
