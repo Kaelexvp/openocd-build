@@ -8,7 +8,7 @@ The build uses [OpenOCD 0.12.0](https://github.com/openocd-org/openocd/tree/v0.1
 | --- | --- | --- |
 | macos-arm64 | macOS 15 Apple silicon | macOS 12 |
 | macos-x64 | macOS 15 Intel | macOS 12 |
-| windows-x64 | Windows Server 2022, MSYS2 MINGW64 | Windows x64 with WinUSB for CMSIS-DAP v2 |
+| windows-x64 | Windows Server 2022, MSYS2 UCRT64 | Windows 10 version 1903 or later, with WinUSB for CMSIS-DAP v2 |
 | linux-x64 | Ubuntu 22.04 | x86-64 Linux with glibc 2.35 or later |
 
 See [BUILD.md](BUILD.md) for tools, native build commands and verification. Download the runtime and corresponding source for the same version from [Releases](https://github.com/kaelexvp/openocd-build/releases). Verify the asset bytes with SHA256SUMS before extracting.

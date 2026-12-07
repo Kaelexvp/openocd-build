@@ -42,7 +42,11 @@ def write_json(path, data):
 
 
 def run(*args, **kwargs):
-    return subprocess.check_output(args, stderr=subprocess.STDOUT, text=True, **kwargs)
+    result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            encoding="utf-8", errors="replace", **kwargs)
+    if result.returncode:
+        raise RuntimeError(f"{args[0]} failed with exit {result.returncode}:\n{result.stdout}")
+    return result.stdout
 
 
 def build_commit():
@@ -88,6 +92,7 @@ def architecture_and_dependencies(binary, target):
         info = run("objdump", "-f", str(binary))
         details = run("objdump", "-p", str(binary))
         assert "pei-x86-64" in info, info
+        assert b"<activeCodePage" in binary.read_bytes(), "Windows UTF-8 manifest resource is missing"
         dlls = re.findall(r"DLL Name: (\S+)", details, re.I)
         system_dlls = {"kernel32.dll", "advapi32.dll", "msvcrt.dll", "ucrtbase.dll",
                        "ws2_32.dll", "user32.dll", "shell32.dll", "setupapi.dll",
@@ -128,7 +133,7 @@ def smoke(runtime, target):
         assert f'Open On-Chip Debugger {LOCK["sources"][0]["version"]}' in run(str(binary), "--version", **opts)
         # Upstream calls exit(-1) after printing help.
         help_text = subprocess.run([str(binary), "--help"], stdout=subprocess.PIPE,
-                                   stderr=subprocess.STDOUT, text=True, **opts)
+                                   stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", **opts)
         assert help_text.returncode in (255, -1, 4294967295) and "--search" in help_text.stdout, help_text
         # Parse a shipped interface script and check the bulk backend without touching USB.
         output = run(str(binary), "-s", str(location / "share/openocd/scripts"),
