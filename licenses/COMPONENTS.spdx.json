@@ -1,0 +1,62 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "KaelexVP OpenOCD 0.12.0-kaelexvp.1",
+  "documentNamespace": "https://github.com/kaelexvp/openocd-build/spdx/0.12.0-kaelexvp.1",
+  "creationInfo": {
+    "created": "2026-12-07T00:00:00Z",
+    "creators": [
+      "Organization: KaelexVP"
+    ]
+  },
+  "packages": [
+    {
+      "name": "openocd",
+      "SPDXID": "SPDXRef-openocd",
+      "versionInfo": "0.12.0",
+      "downloadLocation": "https://downloads.sourceforge.net/project/openocd/openocd/0.12.0/openocd-0.12.0.tar.bz2",
+      "licenseConcluded": "GPL-2.0-or-later",
+      "licenseDeclared": "GPL-2.0-or-later",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "libusb",
+      "SPDXID": "SPDXRef-libusb",
+      "versionInfo": "1.0.29",
+      "downloadLocation": "https://github.com/libusb/libusb/releases/download/v1.0.29/libusb-1.0.29.tar.bz2",
+      "licenseConcluded": "LGPL-2.1-or-later",
+      "licenseDeclared": "LGPL-2.1-or-later",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "Jim Tcl",
+      "SPDXID": "SPDXRef-Jim-Tcl",
+      "versionInfo": "0.81",
+      "downloadLocation": "https://github.com/msteveb/jimtcl",
+      "licenseConcluded": "BSD-2-Clause",
+      "licenseDeclared": "BSD-2-Clause",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-openocd"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-libusb"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Jim-Tcl"
+    }
+  ]
+}
