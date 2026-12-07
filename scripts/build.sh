@@ -57,7 +57,7 @@ test ! -e "$stage"
   if [[ $target = macos-* ]]; then xcrun --show-sdk-version > "$build/sdk.txt"; fi
   printf '%s\n' "${flags[@]}" > "$build/configure-flags.txt"
   "$configure" "${flags[@]}"
-  link_flags=()
+  make_args=(-j "$jobs")
   if [[ $target = windows-x64 ]]; then
     (
       cd "$root/scripts/windows"
@@ -65,9 +65,9 @@ test ! -e "$stage"
     )
     # Apply to links after configure. The embedded process manifest enables the
     # UTF-8 ACP for the Windows C runtime and ANSI filename APIs.
-    link_flags+=("LDFLAGS=$build/openocd-manifest.o")
+    make_args+=("LDFLAGS=$build/openocd-manifest.o")
   fi
-  make -j "$jobs" "${link_flags[@]}"
-  make install DESTDIR="$stage" "${link_flags[@]}"
+  make "${make_args[@]}"
+  make "${make_args[@]}" install DESTDIR="$stage"
 )
 python3 scripts/distribution.py package "$target"
