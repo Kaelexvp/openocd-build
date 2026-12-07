@@ -27,7 +27,7 @@ test ! -e "$stage"
 ocd_source="$root/.work/source/openocd-0.12.0"
 if [[ $target == windows-x64 ]]; then
   test ! -e "$build/source"
-  cp -R "$ocd_source" "$build/source"
+  cp -pR "$ocd_source" "$build/source"
   ocd_source="$build/source"
   patch -d "$ocd_source" -p1 < "$root/patches/0001-jimtcl-windows-utf8-script-loading.patch"
 fi
