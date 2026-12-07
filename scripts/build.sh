@@ -63,9 +63,9 @@ test ! -e "$stage"
       cd "$root/scripts/windows"
       windres --input openocd.rc --output "$build/openocd-manifest.o" --output-format coff
     )
-    # Apply to links after configure. The embedded process manifest enables the
-    # UTF-8 ACP for the Windows C runtime and ANSI filename APIs.
-    make_args+=("LDFLAGS=$build/openocd-manifest.o")
+    # Upstream uses MINGWLDADD only on the OpenOCD executable. Passing the
+    # resource to Libtool's static-library links would reject the COFF object.
+    make_args+=("MINGWLDADD=-lws2_32 $build/openocd-manifest.o")
   fi
   make "${make_args[@]}"
   make "${make_args[@]}" install DESTDIR="$stage"
