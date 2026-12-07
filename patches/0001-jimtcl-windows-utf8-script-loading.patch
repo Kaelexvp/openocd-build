@@ -1,0 +1,77 @@
+--- a/jimtcl/jim.c
++++ b/jimtcl/jim.c
+@@ -11504,6 +11504,31 @@
+ }
+ 
+ #include <sys/stat.h>
++#ifdef _WIN32
++#include <windows.h>
++
++/* The incoming script name is UTF-8. Use the wide API for the exact path
++ * and size the buffer from the same stream that will supply the script. */
++static FILE *JimOpenScript(const char *filename)
++{
++    int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, filename, -1, NULL, 0);
++    if (length <= 0) {
++        errno = EINVAL;
++        return NULL;
++    }
++
++    WCHAR *wide = Jim_Alloc((size_t)length * sizeof(*wide));
++    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, filename, -1, wide, length)) {
++        Jim_Free(wide);
++        errno = EINVAL;
++        return NULL;
++    }
++
++    FILE *fp = _wfopen(wide, L"rb");
++    Jim_Free(wide);
++    return fp;
++}
++#endif
+ 
+ int Jim_EvalFile(Jim_Interp *interp, const char *filename)
+ {
+@@ -11511,21 +11536,38 @@
+     char *buf;
+     Jim_Obj *scriptObjPtr;
+     Jim_Obj *prevScriptObj;
+-    struct stat sb;
++    long script_size;
+     int retcode;
+     int readlen;
+ 
++#ifdef _WIN32
++    fp = JimOpenScript(filename);
++    if (!fp) {
++        Jim_SetResultFormatted(interp, "couldn't read file \"%s\": %s", filename, strerror(errno));
++        return JIM_ERR;
++    }
++    if (fseek(fp, 0, SEEK_END) != 0 || (script_size = ftell(fp)) < 0 ||
++        script_size >= INT_MAX || fseek(fp, 0, SEEK_SET) != 0) {
++        fclose(fp);
++        Jim_SetResultFormatted(interp, "couldn't determine script size: %s", filename);
++        return JIM_ERR;
++    }
++#else
++    struct stat sb;
+     if (stat(filename, &sb) != 0 || (fp = fopen(filename, "rt")) == NULL) {
+         Jim_SetResultFormatted(interp, "couldn't read file \"%s\": %s", filename, strerror(errno));
+         return JIM_ERR;
+     }
+-    if (sb.st_size == 0) {
++    script_size = sb.st_size;
++#endif
++
++    if (script_size == 0) {
+         fclose(fp);
+         return JIM_OK;
+     }
+ 
+-    buf = Jim_Alloc(sb.st_size + 1);
+-    readlen = fread(buf, 1, sb.st_size, fp);
++    buf = Jim_Alloc(script_size + 1);
++    readlen = fread(buf, 1, script_size, fp);
+     if (ferror(fp)) {
+         fclose(fp);
+         Jim_Free(buf);

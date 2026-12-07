@@ -55,6 +55,9 @@ def build_commit():
 
 
 def prepare():
+    for patch in LOCK["patches"]:
+        if digest(ROOT / patch["path"]) != patch["sha256"]:
+            raise ValueError(f'patch checksum mismatch: {patch["path"]}')
     archives = WORK / "archives"
     archives.mkdir(parents=True, exist_ok=True)
     for source in LOCK["sources"]:
@@ -138,7 +141,9 @@ def smoke(runtime, target):
         # Parse a shipped interface script and check the bulk backend without touching USB.
         output = run(str(binary), "-s", str(location / "share/openocd/scripts"),
                      "-c", "gdb_port disabled; tcl_port disabled; telnet_port disabled",
-                     "-c", "source [find interface/cmsis-dap.cfg]; cmsis_dap_backend usb_bulk",
+                     "-c", "set script_path [find interface/cmsis-dap.cfg]; echo $script_path; source $script_path",
+                     "-c", "set selected [adapter name]; if {$selected ne {cmsis-dap}} {error {Bundled script did not select CMSIS-DAP}}",
+                     "-c", "cmsis_dap_backend usb_bulk",
                      "-c", "echo KAELEXVP_SMOKE_OK; shutdown", **opts)
         assert "KAELEXVP_SMOKE_OK" in output, output
 
@@ -166,7 +171,7 @@ def package(target):
         f"# Corresponding source\n\nDownload [{SOURCE}]"
         f"({REPOSITORY}/releases/download/v{VERSION}/{SOURCE}).\n"
         "The release SHA256SUMS records the corresponding source archive digest.\n"
-        "This runtime modifies no upstream OpenOCD source. See the build repository for instructions.\n",
+        "The source includes the Windows Jim Tcl compatibility patch where applicable. See the build repository for instructions.\n",
         encoding="utf-8",
     )
     metadata = {

@@ -2,7 +2,7 @@
 
 This project provides independently buildable OpenOCD distributions for KaelexVP hardware development tools. OpenOCD remains an independent open-source executable under its applicable licenses. KaelexVP maintains this packaging project. It is an independent distribution channel.
 
-The build uses [OpenOCD 0.12.0](https://github.com/openocd-org/openocd/tree/v0.12.0), Jim Tcl 0.81 and libusb 1.0.29. It enables CMSIS-DAP v2 USB bulk and ships all upstream scripts. The source lock records exact inputs. This distribution uses upstream source without patches.
+The build uses [OpenOCD 0.12.0](https://github.com/openocd-org/openocd/tree/v0.12.0), Jim Tcl 0.81 and libusb 1.0.29. It enables CMSIS-DAP v2 USB bulk and ships all upstream scripts. The source lock records exact inputs. Windows applies a [Jim Tcl script-loading compatibility patch](patches/README.md).
 
 | Target | Build environment | Runtime baseline |
 | --- | --- | --- |

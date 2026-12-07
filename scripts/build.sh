@@ -24,6 +24,13 @@ mkdir -p "$build/usb" "$build/ocd"
 usb="$build/deps"
 stage="$build/stage"
 test ! -e "$stage"
+ocd_source="$root/.work/source/openocd-0.12.0"
+if [[ $target == windows-x64 ]]; then
+  test ! -e "$build/source"
+  cp -R "$ocd_source" "$build/source"
+  ocd_source="$build/source"
+  patch -d "$ocd_source" -p1 < "$root/patches/0001-jimtcl-windows-utf8-script-loading.patch"
+fi
 
 # The pinned release tarballs already contain the Autotools bootstrap output.
 (
@@ -36,7 +43,7 @@ test ! -e "$stage"
 )
 (
   cd "$build/ocd"
-  configure="$root/.work/source/openocd-0.12.0/configure"
+  configure="$ocd_source/configure"
   "$configure" --help > configure-help.txt
   # Isolate detection to the one dependency we built and select CMSIS-DAP Bulk.
   export PKG_CONFIG_LIBDIR="$usb/lib/pkgconfig"
