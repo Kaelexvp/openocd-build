@@ -7,6 +7,7 @@
       "tag": "v0.12.0",
       "commit": "9ea7f3d647c8ecf6b0f1424002dfc3f4504a162c",
       "url": "https://downloads.sourceforge.net/project/openocd/openocd/0.12.0/openocd-0.12.0.tar.bz2",
+      "mirrors": ["https://deb.debian.org/debian/pool/main/o/openocd/openocd_0.12.0.orig.tar.bz2"],
       "sha256": "af254788be98861f2bd9103fe6e60a774ec96a8c374744eef9197f6043075afa",
       "license": "GPL-2.0-or-later"
     },

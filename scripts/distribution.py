@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -22,7 +23,7 @@ TARGETS = ["macos-arm64", "macos-x64", "windows-x64", "linux-x64"]
 SOURCE = f"openocd-{VERSION}-corresponding-source.tar.gz"
 LICENSES = {
     "openocd-0.12.0/COPYING": "COPYING",
-    "openocd-0.12.0/LICENSES": "OpenOCD",
+    "openocd-0.12.0/LICENSES": "LICENSES",
     "openocd-0.12.0/LICENSES/preferred/GPL-2.0": "GPL-2.0",
     "openocd-0.12.0/AUTHORS": "OpenOCD-AUTHORS",
     "openocd-0.12.0/jimtcl/LICENSE": "Jim-Tcl-LICENSE",
@@ -57,8 +58,16 @@ def prepare():
         archive = archives / f"{prefix}.tar.bz2"
         if not archive.exists():
             partial = archive.with_suffix(".partial")
-            with urllib.request.urlopen(urllib.request.Request(source["url"], headers={"User-Agent": "curl/8.0"}), timeout=60) as response, partial.open("wb") as output:
-                shutil.copyfileobj(response, output)
+            locations = [source["url"], *source.get("mirrors", [])]
+            for index, url in enumerate(locations):
+                try:
+                    request = urllib.request.Request(url, headers={"User-Agent": "curl/8.0"})
+                    with urllib.request.urlopen(request, timeout=45) as response, partial.open("wb") as output:
+                        shutil.copyfileobj(response, output)
+                    break
+                except (urllib.error.URLError, TimeoutError):
+                    if index + 1 == len(locations):
+                        raise
             if digest(partial) != source["sha256"]:
                 raise ValueError(f"source checksum mismatch: {prefix}")
             partial.rename(archive)
@@ -117,7 +126,10 @@ def smoke(runtime, target):
         env["PATH"] = str(Path(temp) / "absent")
         opts = {"cwd": temp, "env": env, "timeout": 20}
         assert f'Open On-Chip Debugger {LOCK["sources"][0]["version"]}' in run(str(binary), "--version", **opts)
-        assert "--search" in run(str(binary), "--help", **opts)
+        # Upstream calls exit(-1) after printing help.
+        help_text = subprocess.run([str(binary), "--help"], stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True, **opts)
+        assert help_text.returncode in (255, -1, 4294967295) and "--search" in help_text.stdout, help_text
         # Parse a shipped interface script and check the bulk backend without touching USB.
         output = run(str(binary), "-s", str(location / "share/openocd/scripts"),
                      "-c", "gdb_port disabled; tcl_port disabled; telnet_port disabled",
