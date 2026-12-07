@@ -216,7 +216,7 @@ def release():
     write_json(DIST / "release-manifest.json", {"distribution_version": VERSION, "runtime": manifests,
                                                "source_archive": SOURCE, "source_sha256": source_sha})
     shutil.copyfile(ROOT / "THIRD_PARTY_NOTICES.md", DIST / "THIRD_PARTY_NOTICES.txt")
-    shutil.copyfile(ROOT / "licenses/COMPONENTS.spdx.json", DIST / "COMPONENTS.spdx.json")
+    shutil.copyfile(ROOT / "LICENSES/COMPONENTS.spdx.json", DIST / "COMPONENTS.spdx.json")
     assets = [item["archive"] for item in manifests]
     assets += [SOURCE, "THIRD_PARTY_NOTICES.txt", "COMPONENTS.spdx.json", "release-manifest.json"]
     (DIST / "SHA256SUMS").write_text("".join(f"{digest(DIST / name)}  {name}\n" for name in assets))
